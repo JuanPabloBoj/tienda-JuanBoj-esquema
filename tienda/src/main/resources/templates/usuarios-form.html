@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${modoEdicion} ? 'Sincronización de Perfil' : 'Registro de Terminal'"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --emi-dark: #2d2d2d;
+            --emi-orange: #ff7a00;
+            --emi-bg: #f5f5f5;
+            --emi-gray-text: #666666;
+            --emi-border: #dcdcdc;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: var(--emi-bg);
+            display: flex;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .main-frame {
+            background: white;
+            width: 100%;
+            max-width: 580px;
+            margin: auto;
+            border-radius: 0;
+            border: 1px solid var(--emi-border);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+
+        .banner-top {
+            background-color: var(--emi-dark);
+            padding: 35px;
+            text-align: left;
+            border-bottom: 5px solid var(--emi-orange);
+        }
+
+        .banner-top h3 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .form-section {
+            padding: 45px;
+        }
+
+        .field-tag {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--emi-dark);
+            margin-bottom: 7px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-box, .select-box {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 25px;
+            border: 1px solid var(--emi-border);
+            border-radius: 0;
+            background-color: #fafafa;
+            box-sizing: border-box;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .input-box:focus, .select-box:focus {
+            border-color: var(--emi-orange);
+            background-color: white;
+            box-shadow: none;
+        }
+
+        .trigger-action {
+            background-color: var(--emi-orange);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 2px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            transition: background 0.3s;
+        }
+
+        .trigger-action:hover {
+            background-color: #e66e00;
+        }
+
+        .alert-hint {
+            color: #d9534f;
+            font-size: 0.75rem;
+            margin-top: -22px;
+            margin-bottom: 22px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .status-module {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 5px solid #9fb1bc;
+        }
+
+        .nav-return {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: var(--emi-gray-text);
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-return:hover {
+            color: var(--emi-dark);
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-frame">
+    <div class="banner-top">
+        <h3 th:text="${modoEdicion} ? 'Ajuste de Credencial' : 'Asignación de Acceso'"></h3>
+    </div>
+
+    <div class="form-section">
+        <form th:action="${modoEdicion} ? @{/usuarios/actualizar/{codigoUsuario}(codigoUsuario=${usuarios.codigoUsuario})} : @{/usuarios/guardar}"
+              th:object="${usuarios}" method="post">
+
+            <div>
+                <label class="field-tag">Alias de Sistema</label>
+                <input type="text" th:field="*{username}" class="input-box" placeholder="Identificador único">
+                <span class="alert-hint" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+            </div>
+
+            <div>
+                <label class="field-tag">Dirección de Contacto</label>
+                <input type="email" th:field="*{email}" class="input-box" placeholder="ejemplo@dominio.com">
+                <span class="alert-hint" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </div>
+
+            <div>
+                <label class="field-tag">Código Secreto</label>
+                <input type="password" th:field="*{password}" class="input-box" placeholder="Cadena de protección">
+                <span class="alert-hint" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="field-tag">Nivel de Permisos</label>
+                    <select th:field="*{rol}" class="select-box">
+                        <option value="USER">Estándar (USER)</option>
+                        <option value="ADMIN">Privilegiado (ADMIN)</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <div class="status-module">
+                        <div class="form-check form-switch p-0 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3" type="checkbox" th:field="*{estado}" id="switchVigencia" style="width: 2.2em; height: 1.1em;">
+                            <label class="form-check-label small fw-bold text-uppercase" for="switchVigencia">Vigente</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="trigger-action" th:text="${modoEdicion} ? 'Efectuar Cambios' : 'Generar Entrada'"></button>
+            <a th:href="@{/usuarios}" class="nav-return">Volver al índice de red</a>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

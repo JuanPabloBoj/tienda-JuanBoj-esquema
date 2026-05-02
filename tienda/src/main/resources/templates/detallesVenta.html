@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Visor de Registros</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --emi-dark: #2d2d2d;
+            --emi-orange: #ff7a00;
+            --emi-bg: #f5f5f5;
+            --emi-gray-text: #666666;
+            --emi-border: #dcdcdc;
+            --emi-btn-gray: #9fb1bc;
+        }
+
+        body {
+            background-color: var(--emi-bg);
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .main-card {
+            background: white;
+            border: 1px solid var(--emi-border);
+            padding: 25px;
+            max-width: 1200px;
+            margin: 0 auto 25px auto;
+            border-radius: 0;
+        }
+
+        .section-header {
+            color: var(--emi-dark);
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid var(--emi-border);
+        }
+
+        .table-custom thead {
+            background-color: var(--emi-dark);
+            color: white;
+        }
+
+        .table-custom th {
+            padding: 15px;
+            text-align: left;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .table-custom td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--emi-border);
+            font-size: 0.9rem;
+        }
+
+        .btn-emi-orange {
+            background-color: var(--emi-orange);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-emi-gray {
+            background-color: var(--emi-btn-gray);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .form-control-emi {
+            border: 1px solid var(--emi-border);
+            padding: 10px;
+            border-radius: 0;
+            outline: none;
+        }
+
+        .highlight-text { font-weight: bold; color: var(--emi-orange); }
+    </style>
+</head>
+<body>
+
+<div class="main-card">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2 class="section-header m-0">Explorador de Movimientos</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/home}" class="btn-emi-gray">RETORNAR</a>
+            <a th:href="@{/detalles/nuevo}" class="btn-emi-orange">CREAR ENTRADA</a>
+        </div>
+    </div>
+</div>
+
+<div class="main-card">
+    <form th:action="@{/detalles/buscar}" method="get" class="row g-3 align-items-center">
+        <div class="col-md-5">
+            <input type="number" name="codigoDetalleVenta" class="form-control form-control-emi" placeholder="Identificador numérico..." required>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn-emi-orange">LOCALIZAR</button>
+            <a th:href="@{/detalles}" class="btn-emi-gray ms-2">RESETEAR VISTA</a>
+        </div>
+    </form>
+</div>
+
+<div th:if="${error}" class="alert alert-warning border-0 rounded-0" style="max-width: 1200px; margin: 0 auto 20px auto;" th:text="${error}"></div>
+
+<div class="main-card">
+    <table class="table-custom">
+        <thead>
+        <tr>
+            <th>Ref.</th>
+            <th>Origen</th>
+            <th>Descripción</th>
+            <th>Unidades</th>
+            <th>Valor Unit.</th>
+            <th>Total Parcial</th>
+            <th class="text-center">Operaciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${detalleEncontrado}">
+            <td th:text="${detalleEncontrado.codigoDetalleVenta}"></td>
+            <td th:text="${detalleEncontrado.ventas.codigoVenta}"></td>
+            <td th:text="${detalleEncontrado.productos.nombreProducto}"></td>
+            <td th:text="${detalleEncontrado.cantidad}"></td>
+            <td th:text="'Q' + ${detalleEncontrado.precioUnitario}"></td>
+            <td class="highlight-text" th:text="'Q' + ${detalleEncontrado.subtotal}"></td>
+            <td class="text-center">
+                <a th:href="@{/detalles/editar/{id}(id=${detalleEncontrado.codigoDetalleVenta})}" class="btn btn-sm btn-dark rounded-0">MODIFICAR</a>
+            </td>
+        </tr>
+
+        <tr th:each="d : ${detalles}" th:if="${detalleEncontrado == null}">
+            <td th:text="${d.codigoDetalleVenta}"></td>
+            <td th:text="${d.ventas.codigoVenta}"></td>
+            <td th:text="${d.productos.nombreProducto}"></td>
+            <td th:text="${d.cantidad}"></td>
+            <td th:text="'Q' + ${d.precioUnitario}"></td>
+            <td class="highlight-text" th:text="'Q' + ${d.subtotal}"></td>
+            <td class="text-center">
+                <div class="d-flex justify-content-center gap-2">
+                    <a th:href="@{/detalles/editar/{id}(id=${d.codigoDetalleVenta})}" class="btn btn-sm btn-outline-dark rounded-0">AJUSTAR</a>
+                    <a th:href="@{/detalles/eliminar/{id}(id=${d.codigoDetalleVenta})}"
+                       sec:authorize="hasRole('ADMIN')"
+                       class="btn btn-sm btn-danger rounded-0"
+                       onclick="return confirm('¿Confirmar remoción?')">QUITAR</a>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<footer class="text-center py-5 mt-4" style="color: var(--emi-gray-text); font-size: 0.8rem; letter-spacing: 1px;">
+    &copy; 2026 - INFRAESTRUCTURA DE DATOS INTERNA
+</footer>
+
+</body>
+</html>

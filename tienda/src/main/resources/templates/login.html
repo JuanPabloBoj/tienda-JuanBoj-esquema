@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso al Sistema</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --emi-dark: #2d2d2d;
+            --emi-orange: #ff7a00;
+            --emi-bg: #f5f5f5;
+            --emi-gray-text: #666666;
+            --emi-border: #dcdcdc;
+            --emi-btn-gray: #9fb1bc;
+        }
+
+        body {
+            background-color: var(--emi-bg);
+            font-family: Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-card {
+            background: white;
+            width: 100%;
+            max-width: 350px;
+            border-radius: 0;
+            border: 1px solid var(--emi-border);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .login-header {
+            background-color: var(--emi-dark);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .login-header h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .login-body {
+            padding: 30px;
+        }
+
+        .input-group-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--emi-gray-text);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--emi-border);
+            border-radius: 0;
+            background-color: #ffffff;
+            color: #333;
+            box-sizing: border-box;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--emi-orange);
+            box-shadow: none;
+        }
+
+        .btn-portal {
+            background-color: var(--emi-orange);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 2px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-portal:hover {
+            background-color: #e66e00;
+        }
+
+        .status-msg {
+            padding: 10px;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid transparent;
+        }
+
+        .msg-error { background-color: #fff5f5; border-color: #feb2b2; color: #c53030; }
+        .msg-info { background-color: #f0fff4; border-color: #9ae6b4; color: #276749; }
+
+        .footer-links {
+            margin-top: 25px;
+            text-align: center;
+            border-top: 1px solid var(--emi-border);
+            padding-top: 15px;
+        }
+
+        .footer-links a {
+            color: var(--emi-btn-gray);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .footer-links a:hover {
+            color: var(--emi-dark);
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="login-header">
+        <h2>Identificación</h2>
+    </div>
+
+    <div class="login-body">
+        <div th:if="${param.error}" class="status-msg msg-error">
+            Credenciales no válidas para el acceso.
+        </div>
+
+        <div th:if="${param.logout}" class="status-msg msg-info">
+            La conexión ha finalizado correctamente.
+        </div>
+
+        <div th:if="${param.success}" class="status-msg msg-info">
+            Alta de usuario confirmada en la base de datos.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div>
+                <label for="username" class="input-group-label">Alias de red</label>
+                <input type="text" id="username" name="username" class="form-control"
+                       placeholder="Introduzca identificador" required autofocus>
+            </div>
+
+            <div>
+                <label for="password" class="input-group-label">Clave de seguridad</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-portal">Validar entrada</button>
+
+            <div class="footer-links">
+                <a th:href="@{/register}">SOLICITAR ALTA EN PLATAFORMA</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
